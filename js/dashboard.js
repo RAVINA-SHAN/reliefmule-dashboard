@@ -14,12 +14,13 @@
       packet_count: 3,
     },
     gps: {
-      fix: "3D FIX",
+      fix: "GPS FIXED",
+      quality: "3D FIX",
       satellites: 8,
-      latitude: 11.0168,
-      longitude: 76.9558,
-      latitude_formatted: "11.0168° N",
-      longitude_formatted: "76.9558° E",
+      latitude: 13.0827,
+      longitude: 80.2707,
+      latitude_formatted: "13.0827° N",
+      longitude_formatted: "80.2707° E",
     },
     mpu: {
       status: "STABLE",
@@ -105,6 +106,7 @@
     gpsBadge: document.getElementById("gpsBadge"),
     gpsFix: document.getElementById("gpsFix"),
     gpsSats: document.getElementById("gpsSats"),
+    gpsQuality: document.getElementById("gpsQuality"),
     coordsBadge: document.getElementById("coordsBadge"),
     gpsLat: document.getElementById("gpsLat"),
     gpsLon: document.getElementById("gpsLon"),
@@ -211,15 +213,18 @@
     els.nrfBadge.className = `badge ${nrf.status === "ACTIVE" ? "badge-green" : "badge-neutral"}`;
 
     const gps = hw.gps || {};
-    els.gpsFix.textContent = gps.fix || "WAITING FOR GPS";
-    els.gpsSats.textContent = gps.satellites != null ? String(gps.satellites) : "---";
     const hasFix = gps.latitude != null && gps.longitude != null;
-    els.gpsBadge.textContent = hasFix ? (gps.fix || "FIX") : "NO FIX";
+    els.gpsFix.textContent = hasFix ? (gps.fix || "GPS FIXED") : "WAITING FOR GPS";
+    els.gpsSats.textContent = gps.satellites != null ? String(gps.satellites).padStart(2, "0") : "---";
+    if (els.gpsQuality) {
+      els.gpsQuality.textContent = hasFix ? (gps.quality || "3D FIX") : "---";
+    }
+    els.gpsBadge.textContent = hasFix ? "GPS FIXED" : "NO FIX";
     els.gpsBadge.className = `badge ${hasFix ? "badge-green" : "badge-neutral"}`;
 
     els.gpsLat.textContent = gps.latitude_formatted || "---";
     els.gpsLon.textContent = gps.longitude_formatted || "---";
-    els.coordsBadge.textContent = hasFix ? "LOCKED" : "STANDBY";
+    els.coordsBadge.textContent = hasFix ? "LOCATION ACQUIRED" : "STANDBY";
     els.coordsBadge.className = `badge ${hasFix ? "badge-green" : "badge-neutral"}`;
 
     const mpu = hw.mpu || {};

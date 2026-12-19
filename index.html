@@ -89,14 +89,18 @@
           <h2>GPS Status</h2>
           <span class="badge badge-neutral" id="gpsBadge">NO FIX</span>
         </div>
-        <div class="metrics-row two-col">
+        <div class="metrics-row three-col">
           <div class="metric-box">
-            <span class="metric-label">FIX STATE</span>
+            <span class="metric-label">GPS STATUS</span>
             <span class="metric-value" id="gpsFix">WAITING FOR GPS</span>
           </div>
           <div class="metric-box">
             <span class="metric-label">SATELLITES</span>
             <span class="metric-value mono" id="gpsSats">---</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">GPS QUALITY</span>
+            <span class="metric-value mono" id="gpsQuality">---</span>
           </div>
         </div>
       </section>
@@ -106,7 +110,7 @@
         <div class="panel-head">
           <span class="section-num">04</span>
           <h2>Latitude and Longitude</h2>
-          <span class="badge badge-neutral" id="coordsBadge">STANDBY</span>
+          <span class="badge badge-neutral" id="coordsBadge">LOCATION ACQUIRED</span>
         </div>
         <div class="metrics-row two-col">
           <div class="metric-box highlight-box">
