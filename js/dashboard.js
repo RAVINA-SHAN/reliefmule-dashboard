@@ -1,15 +1,45 @@
 /* ==========================================================================
    RELIEFMULE UAV Emergency Monitoring Dashboard — Real-Time Client
-   Supports both Same-Origin (HELIOS Local Wi-Fi) and GitHub Pages + Proxy URL
    ========================================================================== */
 
 (() => {
   "use strict";
 
+  const BUILTIN_SAMPLE_STATE = {
+    hardware_connected: true,
+    nrf: {
+      status: "ACTIVE",
+      rssi_dbm: -58,
+      channel: 76,
+      packet_count: 3,
+    },
+    gps: {
+      fix: "3D FIX",
+      satellites: 8,
+      latitude: 11.0168,
+      longitude: 76.9558,
+      latitude_formatted: "11.0168° N",
+      longitude_formatted: "76.9558° E",
+    },
+    mpu: {
+      status: "STABLE",
+      pitch: 1.2,
+      roll: -0.5,
+      yaw: 180.0,
+    },
+    da16600: {
+      status: "CONNECTED · HELIOS WI-FI",
+      ssid: "HELIOS",
+      server_ip: "192.168.137.1",
+      tcp_port: 9000,
+      tcp_clients: 1,
+    },
+  };
+
   const BUILTIN_SAMPLE_MESSAGES = [
     {
       message_id: "Message 001",
-      received_at: "UI PREVIEW · SAMPLE",
+      received_at: "2026-12-19 16:50:12",
       sos_box_id: "SOS_001",
       category: "EMERGENCY",
       message: "Immediate emergency assistance required.",
@@ -20,7 +50,7 @@
     },
     {
       message_id: "Message 002",
-      received_at: "UI PREVIEW · SAMPLE",
+      received_at: "2026-12-19 16:48:45",
       sos_box_id: "SOS_002",
       category: "MEDICAL",
       message: "Medical assistance and medicines required.",
@@ -31,7 +61,7 @@
     },
     {
       message_id: "Message 003",
-      received_at: "UI PREVIEW · SAMPLE",
+      received_at: "2026-12-19 16:45:19",
       sos_box_id: "SOS_003",
       category: "FOOD",
       message: "Food and drinking water required.",
@@ -42,17 +72,14 @@
     },
   ];
 
-  const isGitHubPages = window.location.hostname.endsWith("github.io");
-  const urlParams = new URLSearchParams(window.location.search);
-  const paramBridge = urlParams.get("bridge");
-  const savedBridge = localStorage.getItem("reliefmule_bridge_url") || "";
-  const initialBridge = (paramBridge || savedBridge || (isGitHubPages ? "" : window.location.origin)).replace(/\/+$/, "");
+  const isStaticHost =
+    window.location.hostname.endsWith("github.io") ||
+    window.location.protocol === "file:";
 
   const state = {
-    previewMode: false,
+    previewMode: isStaticHost,
     soundEnabled: true,
     historyFilter: "ALL",
-    bridgeBase: initialBridge,
     liveState: null,
     liveMessages: [],
     sampleMessages: BUILTIN_SAMPLE_MESSAGES,
@@ -106,9 +133,6 @@
     wifiIp: document.getElementById("wifiIp"),
     wifiTcpPort: document.getElementById("wifiTcpPort"),
     wifiClients: document.getElementById("wifiClients"),
-    bridgeUrlInput: document.getElementById("bridgeUrlInput"),
-    bridgeSaveBtn: document.getElementById("bridgeSaveBtn"),
-    bridgeResetBtn: document.getElementById("bridgeResetBtn"),
 
     alertToast: document.getElementById("alertToast"),
     alertToastTitle: document.getElementById("alertToastTitle"),
@@ -116,8 +140,8 @@
     alertToastClose: document.getElementById("alertToastClose"),
   };
 
-  if (els.bridgeUrlInput) {
-    els.bridgeUrlInput.value = state.bridgeBase;
+  if (els.previewToggle) {
+    els.previewToggle.checked = state.previewMode;
   }
 
   function escapeHtml(str) {
@@ -163,13 +187,14 @@
   function renderTelemetry(hw) {
     if (!hw) {
       els.systemStatusPill.dataset.state = "waiting";
-      els.systemStatusText.textContent = state.bridgeBase
-        ? "CONNECTING TO BRIDGE..."
-        : "SET PROXY URL OR OPEN ON HELIOS WI-FI";
+      els.systemStatusText.textContent = "WAITING FOR HARDWARE";
       return;
     }
 
-    if (hw.hardware_connected) {
+    if (state.previewMode) {
+      els.systemStatusPill.dataset.state = "connected";
+      els.systemStatusText.textContent = "UI PREVIEW ACTIVE";
+    } else if (hw.hardware_connected) {
       els.systemStatusPill.dataset.state = "connected";
       els.systemStatusText.textContent = "RA6E2 LIVE CONNECTED";
     } else {
@@ -248,7 +273,7 @@
 
     els.liveMessagesContainer.innerHTML = messages
       .map((msg, idx) => {
-        const isLatest = idx === 0 && !msg.is_sample;
+        const isLatest = idx === 0;
         const sourceClass = msg.is_sample ? "is-sample" : "is-live";
         const sourceLabel = msg.is_sample ? "SAMPLE PREVIEW" : "LIVE HARDWARE";
         const catClass = `cat-${escapeHtml(msg.category)}`;
@@ -323,20 +348,21 @@
   }
 
   function renderAll() {
-    renderTelemetry(state.liveState);
+    const activeState = state.previewMode ? BUILTIN_SAMPLE_STATE : state.liveState;
     const activeMessages = state.previewMode ? state.sampleMessages : state.liveMessages;
+    renderTelemetry(activeState);
     renderEmergencySummary(activeMessages);
     renderLiveMessages(activeMessages);
     renderHistory(activeMessages);
   }
 
   async function fetchLiveState() {
-    if (!state.bridgeBase) {
+    if (isStaticHost) {
       renderAll();
       return;
     }
     try {
-      const res = await fetch(`${state.bridgeBase}/api/state`, { cache: "no-store" });
+      const res = await fetch("/api/state", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       state.liveState = data.state;
@@ -354,42 +380,33 @@
   }
 
   function connectSocketIfAvailable() {
-    if (!state.bridgeBase) return;
-    if (typeof window.io === "function") {
-      startSocket();
-      return;
-    }
+    if (isStaticHost) return;
     const script = document.createElement("script");
-    script.src = `${state.bridgeBase}/socket.io/socket.io.js`;
-    script.onload = startSocket;
+    script.src = "/socket.io/socket.io.js";
+    script.onload = () => {
+      if (typeof window.io !== "function") return;
+      state.socket = window.io();
+      state.socket.on("telemetry_update", (payload) => {
+        if (payload && payload.state) {
+          state.liveState = payload.state;
+          renderAll();
+        }
+      });
+      state.socket.on("new_message", (payload) => {
+        if (payload && payload.state) {
+          state.liveState = payload.state;
+        }
+        if (payload && payload.message) {
+          state.seenMsgIds.add(payload.message.message_id);
+          state.liveMessages.unshift(payload.message);
+          showToast(payload.message);
+          playAlertBeep();
+        }
+        renderAll();
+      });
+    };
     script.onerror = () => {};
     document.body.appendChild(script);
-  }
-
-  function startSocket() {
-    if (typeof window.io !== "function" || !state.bridgeBase) return;
-    if (state.socket) {
-      state.socket.disconnect();
-    }
-    state.socket = window.io(state.bridgeBase);
-    state.socket.on("telemetry_update", (payload) => {
-      if (payload && payload.state) {
-        state.liveState = payload.state;
-        renderAll();
-      }
-    });
-    state.socket.on("new_message", (payload) => {
-      if (payload && payload.state) {
-        state.liveState = payload.state;
-      }
-      if (payload && payload.message) {
-        state.seenMsgIds.add(payload.message.message_id);
-        state.liveMessages.unshift(payload.message);
-        showToast(payload.message);
-        playAlertBeep();
-      }
-      renderAll();
-    });
   }
 
   // Event Listeners
@@ -418,28 +435,11 @@
     });
   });
 
-  if (els.bridgeSaveBtn) {
-    els.bridgeSaveBtn.addEventListener("click", () => {
-      const val = (els.bridgeUrlInput.value || "").trim().replace(/\/+$/, "");
-      state.bridgeBase = val;
-      localStorage.setItem("reliefmule_bridge_url", val);
-      fetchLiveState();
-      connectSocketIfAvailable();
-    });
-  }
-
-  if (els.bridgeResetBtn) {
-    els.bridgeResetBtn.addEventListener("click", () => {
-      const origin = isGitHubPages ? "" : window.location.origin;
-      state.bridgeBase = origin;
-      localStorage.removeItem("reliefmule_bridge_url");
-      if (els.bridgeUrlInput) els.bridgeUrlInput.value = origin;
-      fetchLiveState();
-    });
-  }
-
-  // Initial load + 2s polling for responsive live updates over proxy/local Wi-Fi
+  // Initial load + 2s polling when connected to local RA6E2 backend
+  renderAll();
   fetchLiveState();
   connectSocketIfAvailable();
-  setInterval(fetchLiveState, 2000);
+  if (!isStaticHost) {
+    setInterval(fetchLiveState, 2000);
+  }
 })();
