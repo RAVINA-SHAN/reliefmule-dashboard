@@ -306,6 +306,35 @@ body {
   gap: 16px;
 }
 
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.spec-table tr:last-child th,
+.spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.spec-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  width: 44%;
+}
+
+.spec-table td {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .metrics-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -77,34 +77,59 @@ live_messages: List[Dict[str, Any]] = []
 live_state: Dict[str, Any] = {
     "hardware_connected": False,
     "last_packet_at": None,
+    "controller": {
+        "device_id": "RA6E2_MAIN",
+        "board": "BGK-RA6E2",
+        "mcu": "R7FA6E2BB3CFM",
+        "iclk": "200 MHz",
+        "pclka": "100 MHz",
+        "pclkb": "50 MHz",
+        "pclkd": "100 MHz",
+        "firmware": "WAITING",
+        "uptime": "--",
+        "status": "UNKNOWN",
+    },
     "nrf": {
+        "device_id": "NRF_001",
+        "initialization": "UNKNOWN",
         "status": "NO SIGNAL",
         "rssi_dbm": None,
         "channel": None,
         "packet_count": 0,
+        "valid_packets": 0,
+        "invalid_packets": 0,
+        "last_packet_time": "--",
     },
     "gps": {
-        "fix": "NO GPS FIX",
-        "quality": "---",
+        "device_id": "GPS_001",
+        "fix": "NO FIX",
+        "quality": "0 / NO FIX",
         "satellites": None,
         "latitude": None,
         "longitude": None,
-        "latitude_formatted": "---",
-        "longitude_formatted": "---",
+        "altitude": "--",
+        "latitude_formatted": "--",
+        "longitude_formatted": "--",
+        "last_update": "--",
     },
     "mpu": {
-        "status": "NO DATA RECEIVED",
+        "device_id": "IMU_001",
+        "detected": "NOT INSTALLED",
+        "status": "NOT IN CURRENT HARDWARE LIST",
+        "accel_xyz": "N/A",
+        "gyro_xyz": "N/A",
         "pitch": None,
         "roll": None,
         "yaw": None,
-        "accel_z": None,
     },
     "da16600": {
-        "status": "WAITING FOR HARDWARE",
-        "ssid": WIFI_SSID,
-        "server_ip": detect_local_ipv4(),
+        "device_id": "WIFI_001",
+        "status": "UNKNOWN",
+        "wifi_mode": "SoftAP (intended)",
+        "ssid": f"{WIFI_SSID} (intended)",
+        "server_ip": "--",
         "http_port": HTTP_PORT,
-        "tcp_port": TCP_PORT,
+        "tcp_port": f"{TCP_PORT} (intended)",
         "tcp_clients": 0,
         "internet_required": False,
     },
@@ -172,18 +197,32 @@ def _update_telemetry_fields(payload: Dict[str, Any]) -> None:
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     live_state["hardware_connected"] = True
     live_state["last_packet_at"] = now_str
+    live_state["controller"]["status"] = str(payload.get("controller_status", "ONLINE")).upper()
+    if "firmware" in payload:
+        live_state["controller"]["firmware"] = str(payload["firmware"])
+    if "uptime" in payload:
+        live_state["controller"]["uptime"] = str(payload["uptime"])
+
     live_state["da16600"]["status"] = "CONNECTED · HELIOS WI-FI"
+    live_state["da16600"]["ssid"] = WIFI_SSID
     live_state["da16600"]["server_ip"] = detect_local_ipv4()
+    live_state["da16600"]["tcp_port"] = str(TCP_PORT)
 
     nrf_in = payload.get("nrf")
     if isinstance(nrf_in, dict):
+        live_state["nrf"]["initialization"] = str(nrf_in.get("initialization", "OK")).upper()
         live_state["nrf"]["status"] = str(nrf_in.get("status", "ACTIVE")).upper()
+        live_state["nrf"]["last_packet_time"] = now_str
         if "rssi_dbm" in nrf_in:
             live_state["nrf"]["rssi_dbm"] = nrf_in["rssi_dbm"]
         if "channel" in nrf_in:
             live_state["nrf"]["channel"] = nrf_in["channel"]
         if "packet_count" in nrf_in:
             live_state["nrf"]["packet_count"] = nrf_in["packet_count"]
+        if "valid_packets" in nrf_in:
+            live_state["nrf"]["valid_packets"] = nrf_in["valid_packets"]
+        if "invalid_packets" in nrf_in:
+            live_state["nrf"]["invalid_packets"] = nrf_in["invalid_packets"]
 
     gps_in = payload.get("gps")
     if isinstance(gps_in, dict):
@@ -196,22 +235,26 @@ def _update_telemetry_fields(payload: Dict[str, Any]) -> None:
             live_state["gps"]["longitude_formatted"] = format_coord(float(lon), "E", "W")
             live_state["gps"]["fix"] = str(gps_in.get("fix", "GPS FIXED")).upper()
             live_state["gps"]["quality"] = str(gps_in.get("quality", "3D FIX")).upper()
+            live_state["gps"]["last_update"] = now_str
+            if "altitude" in gps_in:
+                live_state["gps"]["altitude"] = f"{gps_in['altitude']} m"
         elif "fix" in gps_in and str(gps_in["fix"]).upper() in {"NO FIX", "NO GPS FIX"}:
-            live_state["gps"]["fix"] = "NO GPS FIX"
-            live_state["gps"]["quality"] = "---"
+            live_state["gps"]["fix"] = "NO FIX"
+            live_state["gps"]["quality"] = "0 / NO FIX"
             live_state["gps"]["latitude"] = None
             live_state["gps"]["longitude"] = None
-            live_state["gps"]["latitude_formatted"] = "---"
-            live_state["gps"]["longitude_formatted"] = "---"
+            live_state["gps"]["latitude_formatted"] = "--"
+            live_state["gps"]["longitude_formatted"] = "--"
         if "satellites" in gps_in:
             live_state["gps"]["satellites"] = gps_in["satellites"]
 
     mpu_in = payload.get("mpu")
     if isinstance(mpu_in, dict):
-        for key in ("pitch", "roll", "yaw", "accel_z"):
+        live_state["mpu"]["detected"] = str(mpu_in.get("detected", "DETECTED")).upper()
+        live_state["mpu"]["status"] = str(mpu_in.get("status", "ACTIVE")).upper()
+        for key in ("pitch", "roll", "yaw", "accel_xyz", "gyro_xyz"):
             if key in mpu_in:
                 live_state["mpu"][key] = mpu_in[key]
-        live_state["mpu"]["status"] = str(mpu_in.get("status", "ACTIVE")).upper()
 
 
 def _build_state_snapshot() -> Dict[str, Any]:
@@ -271,10 +314,13 @@ def ingest_packet(payload: Dict[str, Any]) -> Dict[str, Any]:
             seen_packet_keys.add(dedup_key)
             live_messages.insert(0, msg_record)
 
-            # Update NRF packet counter if not explicitly supplied
+            # Update NRF packet counters if not explicitly supplied
             if not (isinstance(payload.get("nrf"), dict) and "packet_count" in payload["nrf"]):
                 live_state["nrf"]["packet_count"] += 1
-                live_state["nrf"]["status"] = "ACTIVE"
+            live_state["nrf"]["valid_packets"] += 1
+            live_state["nrf"]["initialization"] = "OK"
+            live_state["nrf"]["status"] = "ACTIVE"
+            live_state["nrf"]["last_packet_time"] = msg_record["received_time"]
 
             # Update multi-SOS-box registry
             box_id = msg_record["sos_box_id"]

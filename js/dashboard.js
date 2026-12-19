@@ -26,25 +26,59 @@
     systemStatusPill: document.getElementById("systemStatusPill"),
     systemStatusText: document.getElementById("systemStatusText"),
 
+    // 1. Renesas RA6E2
+    ra6e2Badge: document.getElementById("ra6e2Badge"),
+    ra6e2Firmware: document.getElementById("ra6e2Firmware"),
+    ra6e2Uptime: document.getElementById("ra6e2Uptime"),
+    ra6e2Status: document.getElementById("ra6e2Status"),
+
+    // 2. NRF Wireless Module
     nrfBadge: document.getElementById("nrfBadge"),
+    nrfInit: document.getElementById("nrfInit"),
     nrfStatus: document.getElementById("nrfStatus"),
+    nrfPackets: document.getElementById("nrfPackets"),
+    nrfValidPackets: document.getElementById("nrfValidPackets"),
+    nrfInvalidPackets: document.getElementById("nrfInvalidPackets"),
+    nrfLastTime: document.getElementById("nrfLastTime"),
     nrfRssi: document.getElementById("nrfRssi"),
     nrfChannel: document.getElementById("nrfChannel"),
-    nrfPackets: document.getElementById("nrfPackets"),
 
+    // 3. NEO-6M GPS
     gpsBadge: document.getElementById("gpsBadge"),
     gpsFix: document.getElementById("gpsFix"),
-    gpsSats: document.getElementById("gpsSats"),
-    gpsQuality: document.getElementById("gpsQuality"),
-    coordsBadge: document.getElementById("coordsBadge"),
     gpsLat: document.getElementById("gpsLat"),
     gpsLon: document.getElementById("gpsLon"),
+    gpsAlt: document.getElementById("gpsAlt"),
+    gpsSats: document.getElementById("gpsSats"),
+    gpsQuality: document.getElementById("gpsQuality"),
+    gpsLastUpdate: document.getElementById("gpsLastUpdate"),
 
+    // 4. DA16600 Wi-Fi Pmod
+    wifiBadge: document.getElementById("wifiBadge"),
+    wifiMode: document.getElementById("wifiMode"),
+    wifiSsid: document.getElementById("wifiSsid"),
+    wifiIp: document.getElementById("wifiIp"),
+    wifiTcpPort: document.getElementById("wifiTcpPort"),
+    wifiClients: document.getElementById("wifiClients"),
+    wifiStatus: document.getElementById("wifiStatus"),
+
+    // 5. Arduino SOS Box (SOS_001)
+    sosBoxBadge: document.getElementById("sosBoxBadge"),
+    btnEmergency: document.getElementById("btnEmergency"),
+    btnMedical: document.getElementById("btnMedical"),
+    btnFood: document.getElementById("btnFood"),
+    btnSupplies: document.getElementById("btnSupplies"),
+    sosBoxTotal: document.getElementById("sosBoxTotal"),
+    sosBoxLastReq: document.getElementById("sosBoxLastReq"),
+    sosBoxLastComm: document.getElementById("sosBoxLastComm"),
+    sosBoxStatus: document.getElementById("sosBoxStatus"),
+
+    // 6. MPU6050
     mpuBadge: document.getElementById("mpuBadge"),
-    mpuStatus: document.getElementById("mpuStatus"),
-    mpuPitch: document.getElementById("mpuPitch"),
-    mpuRoll: document.getElementById("mpuRoll"),
-    mpuYaw: document.getElementById("mpuYaw"),
+    mpuDetected: document.getElementById("mpuDetected"),
+    mpuAccel: document.getElementById("mpuAccel"),
+    mpuGyro: document.getElementById("mpuGyro"),
+    mpuPRY: document.getElementById("mpuPRY"),
 
     emergencyModeBadge: document.getElementById("emergencyModeBadge"),
     sumTotal: document.getElementById("sumTotal"),
@@ -125,45 +159,92 @@
       els.systemStatusText.textContent = "RA6E2 LIVE CONNECTED";
     }
 
+    // 1. Renesas RA6E2
+    const ctrl = (hw && hw.controller) || {};
+    const ctrlOnline = Boolean(hw && hw.hardware_connected);
+    els.ra6e2Firmware.textContent = ctrl.firmware || "WAITING";
+    els.ra6e2Uptime.textContent = ctrl.uptime || "--";
+    els.ra6e2Status.textContent = ctrl.status || "UNKNOWN";
+    els.ra6e2Badge.textContent = ctrlOnline ? "LIVE DATA" : "WAITING FOR LIVE DATA";
+    els.ra6e2Badge.className = `badge ${ctrlOnline ? "badge-green" : "badge-neutral"}`;
+
+    // 2. NRF Wireless Module
     const nrf = (hw && hw.nrf) || {};
     const nrfActive = nrf.status === "ACTIVE";
-    els.nrfStatus.textContent = nrfActive ? "ACTIVE" : "NO SIGNAL";
-    els.nrfRssi.textContent = nrf.rssi_dbm != null ? `${nrf.rssi_dbm} dBm` : "---";
-    els.nrfChannel.textContent = nrf.channel != null ? `CH ${nrf.channel}` : "---";
+    els.nrfInit.textContent = nrf.initialization || "UNKNOWN";
+    els.nrfStatus.textContent = nrfActive ? "ACTIVE" : (nrf.status || "NO SIGNAL");
     els.nrfPackets.textContent = String(nrf.packet_count ?? 0);
-    els.nrfBadge.textContent = nrfActive ? "ACTIVE" : "NO SIGNAL";
+    els.nrfValidPackets.textContent = String(nrf.valid_packets ?? 0);
+    els.nrfInvalidPackets.textContent = String(nrf.invalid_packets ?? 0);
+    els.nrfLastTime.textContent = nrf.last_packet_time || "--";
+    els.nrfRssi.textContent = nrf.rssi_dbm != null ? `${nrf.rssi_dbm} dBm` : "N/A";
+    els.nrfChannel.textContent = nrf.channel != null ? `CH ${nrf.channel}` : "--";
+    els.nrfBadge.textContent = nrfActive ? "ACTIVE" : "WAITING FOR LIVE DATA";
     els.nrfBadge.className = `badge ${nrfActive ? "badge-green" : "badge-neutral"}`;
 
+    // 3. NEO-6M GPS
     const gps = (hw && hw.gps) || {};
     const hasFix = gps.latitude != null && gps.longitude != null;
-    els.gpsFix.textContent = hasFix ? (gps.fix || "GPS FIXED") : "NO GPS FIX";
-    els.gpsSats.textContent = gps.satellites != null ? String(gps.satellites).padStart(2, "0") : "---";
-    if (els.gpsQuality) {
-      els.gpsQuality.textContent = hasFix ? (gps.quality || "3D FIX") : "---";
-    }
-    els.gpsBadge.textContent = hasFix ? "GPS FIXED" : "NO GPS FIX";
+    els.gpsFix.textContent = hasFix ? (gps.fix || "GPS FIXED") : "NO FIX";
+    els.gpsLat.textContent = hasFix ? (gps.latitude_formatted || "--") : "--";
+    els.gpsLon.textContent = hasFix ? (gps.longitude_formatted || "--") : "--";
+    els.gpsAlt.textContent = gps.altitude || "--";
+    els.gpsSats.textContent = gps.satellites != null ? String(gps.satellites).padStart(2, "0") : "--";
+    els.gpsQuality.textContent = hasFix ? (gps.quality || "3D FIX") : "0 / NO FIX";
+    els.gpsLastUpdate.textContent = gps.last_update || "--";
+    els.gpsBadge.textContent = hasFix ? "GPS FIXED" : "WAITING FOR GPS FIX";
     els.gpsBadge.className = `badge ${hasFix ? "badge-green" : "badge-neutral"}`;
 
-    els.gpsLat.textContent = gps.latitude_formatted || "---";
-    els.gpsLon.textContent = gps.longitude_formatted || "---";
-    els.coordsBadge.textContent = hasFix ? "LOCATION ACQUIRED" : "NO GPS FIX";
-    els.coordsBadge.className = `badge ${hasFix ? "badge-green" : "badge-neutral"}`;
-
-    const mpu = (hw && hw.mpu) || {};
-    const mpuActive = mpu.pitch != null;
-    els.mpuStatus.textContent = mpuActive ? (mpu.status || "ACTIVE") : "NO DATA RECEIVED";
-    els.mpuPitch.textContent = mpu.pitch != null ? `${Number(mpu.pitch).toFixed(1)}°` : "---";
-    els.mpuRoll.textContent = mpu.roll != null ? `${Number(mpu.roll).toFixed(1)}°` : "---";
-    els.mpuYaw.textContent = mpu.yaw != null ? `${Number(mpu.yaw).toFixed(1)}°` : "---";
-    els.mpuBadge.textContent = mpuActive ? "ACTIVE" : "NO DATA RECEIVED";
-    els.mpuBadge.className = `badge ${mpuActive ? "badge-green" : "badge-neutral"}`;
-
+    // 4. DA16600 Wi-Fi Pmod
     const wifi = (hw && hw.da16600) || {};
-    els.wifiStatus.textContent = wifi.status || "WAITING FOR HARDWARE";
-    els.wifiSsid.textContent = wifi.ssid || "HELIOS";
-    els.wifiIp.textContent = wifi.server_ip || "---";
-    els.wifiTcpPort.textContent = String(wifi.tcp_port ?? 9000);
+    const wifiOnline = Boolean(hw && hw.hardware_connected);
+    els.wifiMode.textContent = wifi.wifi_mode || "SoftAP (intended)";
+    els.wifiSsid.textContent = wifi.ssid || "HELIOS (intended)";
+    els.wifiIp.textContent = wifi.server_ip || "--";
+    els.wifiTcpPort.textContent = String(wifi.tcp_port ?? "9000 (intended)");
     els.wifiClients.textContent = String(wifi.tcp_clients ?? 0);
+    els.wifiStatus.textContent = wifi.status || "UNKNOWN";
+    els.wifiBadge.textContent = wifiOnline ? "CONNECTED" : "WAITING FOR LIVE DATA";
+    els.wifiBadge.className = `badge ${wifiOnline ? "badge-green" : "badge-neutral"}`;
+
+    // 5. Arduino SOS Box (SOS_001)
+    const boxes = (hw && Array.isArray(hw.sos_boxes)) ? hw.sos_boxes : [];
+    const box1 = boxes.find((b) => b.sos_box_id === "SOS_001") || boxes[0] || null;
+    if (box1) {
+      els.sosBoxTotal.textContent = String(box1.valid_requests ?? 0);
+      els.sosBoxLastReq.textContent = box1.last_category || "--";
+      els.sosBoxLastComm.textContent = box1.last_communication_time || "--";
+      els.sosBoxStatus.textContent = box1.status || "ACTIVE";
+      els.sosBoxBadge.textContent = box1.status === "ACTIVE" ? "ACTIVE" : "TIMEOUT";
+      els.sosBoxBadge.className = `badge ${box1.status === "ACTIVE" ? "badge-green" : "badge-neutral"}`;
+      els.btnEmergency.textContent = box1.last_category === "EMERGENCY" ? "TRIGGERED (LAST)" : "RELEASED / UNKNOWN";
+      els.btnMedical.textContent = box1.last_category === "MEDICAL" ? "TRIGGERED (LAST)" : "RELEASED / UNKNOWN";
+      els.btnFood.textContent = box1.last_category === "FOOD" ? "TRIGGERED (LAST)" : "RELEASED / UNKNOWN";
+      els.btnSupplies.textContent = box1.last_category === "SUPPLIES" ? "TRIGGERED (LAST)" : "RELEASED / UNKNOWN";
+    } else {
+      els.sosBoxTotal.textContent = "0";
+      els.sosBoxLastReq.textContent = "--";
+      els.sosBoxLastComm.textContent = "--";
+      els.sosBoxStatus.textContent = "NOT DETECTED";
+      els.sosBoxBadge.textContent = "WAITING FOR FIRST PACKET";
+      els.sosBoxBadge.className = "badge badge-neutral";
+      els.btnEmergency.textContent = "RELEASED / UNKNOWN";
+      els.btnMedical.textContent = "RELEASED / UNKNOWN";
+      els.btnFood.textContent = "RELEASED / UNKNOWN";
+      els.btnSupplies.textContent = "RELEASED / UNKNOWN";
+    }
+
+    // 6. MPU6050
+    const mpu = (hw && hw.mpu) || {};
+    const mpuInstalled = mpu.detected && mpu.detected !== "NOT INSTALLED";
+    els.mpuDetected.textContent = mpu.detected || "NOT INSTALLED";
+    els.mpuAccel.textContent = mpu.accel_xyz || "N/A";
+    els.mpuGyro.textContent = mpu.gyro_xyz || "N/A";
+    els.mpuPRY.textContent = mpu.pitch != null
+      ? `${Number(mpu.pitch).toFixed(1)}° / ${Number(mpu.roll).toFixed(1)}° / ${Number(mpu.yaw).toFixed(1)}°`
+      : "N/A";
+    els.mpuBadge.textContent = mpuInstalled ? "DETECTED" : "NOT IN CURRENT HARDWARE LIST";
+    els.mpuBadge.className = `badge ${mpuInstalled ? "badge-green" : "badge-neutral"}`;
   }
 
   function renderAnalyticsAndBoxes(hw, messages) {

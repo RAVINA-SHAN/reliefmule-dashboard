@@ -46,102 +46,145 @@
       </div>
     </header>
 
-    <!-- TELEMETRY GRID: SECTIONS 2 - 5 -->
+    <!-- TELEMETRY & HARDWARE MODULES GRID (1 - 6) -->
     <div class="telemetry-grid">
-      <!-- 2. NRF SIGNAL STATUS -->
+      <!-- 1. RENESAS RA6E2 - MAIN CONTROLLER -->
+      <section class="panel" id="section-ra6e2">
+        <div class="panel-head">
+          <span class="section-num">01</span>
+          <h2>Renesas RA6E2 &ndash; Main Controller</h2>
+          <span class="badge badge-neutral" id="ra6e2Badge">WAITING FOR LIVE DATA</span>
+        </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">RA6E2_MAIN</td></tr>
+            <tr><th>Board</th><td class="mono">BGK-RA6E2</td></tr>
+            <tr><th>MCU</th><td class="mono">R7FA6E2BB3CFM</td></tr>
+            <tr><th>Clock ICLK</th><td class="mono">200 MHz</td></tr>
+            <tr><th>PCLKA</th><td class="mono">100 MHz</td></tr>
+            <tr><th>PCLKB</th><td class="mono">50 MHz</td></tr>
+            <tr><th>PCLKD</th><td class="mono">100 MHz</td></tr>
+            <tr><th>Firmware</th><td class="mono" id="ra6e2Firmware">WAITING</td></tr>
+            <tr><th>Uptime</th><td class="mono" id="ra6e2Uptime">--</td></tr>
+            <tr><th>Controller status</th><td class="mono" id="ra6e2Status">UNKNOWN</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 2. NRF WIRELESS MODULE -->
       <section class="panel" id="section-nrf">
         <div class="panel-head">
           <span class="section-num">02</span>
-          <h2>NRF Signal Status</h2>
-          <span class="badge badge-neutral" id="nrfBadge">NO SIGNAL</span>
+          <h2>NRF Wireless Module</h2>
+          <span class="badge badge-neutral" id="nrfBadge">WAITING FOR LIVE DATA</span>
         </div>
-        <div class="metrics-row">
-          <div class="metric-box">
-            <span class="metric-label">LINK STATE</span>
-            <span class="metric-value" id="nrfStatus">NO SIGNAL</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">RSSI</span>
-            <span class="metric-value mono" id="nrfRssi">---</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">CHANNEL</span>
-            <span class="metric-value mono" id="nrfChannel">---</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">PACKETS RX</span>
-            <span class="metric-value mono accent-text" id="nrfPackets">0</span>
-          </div>
-        </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">NRF_001</td></tr>
+            <tr><th>Module</th><td>NRF wireless transceiver</td></tr>
+            <tr><th>Interface</th><td>As configured in firmware</td></tr>
+            <tr><th>Initialization</th><td class="mono" id="nrfInit">UNKNOWN</td></tr>
+            <tr><th>Link status</th><td class="mono" id="nrfStatus">NO SIGNAL</td></tr>
+            <tr><th>Packets received</th><td class="mono accent-text" id="nrfPackets">0</td></tr>
+            <tr><th>Valid packets</th><td class="mono" id="nrfValidPackets">0</td></tr>
+            <tr><th>Invalid packets</th><td class="mono" id="nrfInvalidPackets">0</td></tr>
+            <tr><th>Last packet time</th><td class="mono" id="nrfLastTime">--</td></tr>
+            <tr><th>RSSI</th><td class="mono" id="nrfRssi">N/A</td></tr>
+            <tr><th>Channel</th><td class="mono" id="nrfChannel">--</td></tr>
+          </tbody>
+        </table>
       </section>
 
-      <!-- 3. GPS STATUS -->
+      <!-- 3. NEO-6M GPS -->
       <section class="panel" id="section-gps">
         <div class="panel-head">
           <span class="section-num">03</span>
-          <h2>GPS Status</h2>
-          <span class="badge badge-neutral" id="gpsBadge">NO GPS FIX</span>
+          <h2>NEO-6M GPS</h2>
+          <span class="badge badge-neutral" id="gpsBadge">WAITING FOR GPS FIX</span>
         </div>
-        <div class="metrics-row three-col">
-          <div class="metric-box">
-            <span class="metric-label">GPS STATUS</span>
-            <span class="metric-value" id="gpsFix">NO GPS FIX</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">SATELLITES</span>
-            <span class="metric-value mono" id="gpsSats">---</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">GPS QUALITY</span>
-            <span class="metric-value mono" id="gpsQuality">---</span>
-          </div>
-        </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">GPS_001</td></tr>
+            <tr><th>Module</th><td>NEO-6M</td></tr>
+            <tr><th>Interface</th><td class="mono">UART</td></tr>
+            <tr><th>Protocol</th><td class="mono">NMEA</td></tr>
+            <tr><th>GPS fix</th><td class="mono" id="gpsFix">NO FIX</td></tr>
+            <tr><th>Latitude</th><td class="mono accent-text" id="gpsLat">--</td></tr>
+            <tr><th>Longitude</th><td class="mono accent-text" id="gpsLon">--</td></tr>
+            <tr><th>Altitude</th><td class="mono" id="gpsAlt">--</td></tr>
+            <tr><th>Satellites used</th><td class="mono" id="gpsSats">--</td></tr>
+            <tr><th>Fix quality</th><td class="mono" id="gpsQuality">0 / NO FIX</td></tr>
+            <tr><th>Last GPS update</th><td class="mono" id="gpsLastUpdate">--</td></tr>
+          </tbody>
+        </table>
       </section>
 
-      <!-- 4. LATITUDE AND LONGITUDE -->
-      <section class="panel" id="section-coords">
+      <!-- 4. DA16600 WI-FI PMOD -->
+      <section class="panel" id="section-wifi">
         <div class="panel-head">
           <span class="section-num">04</span>
-          <h2>Latitude and Longitude</h2>
-          <span class="badge badge-neutral" id="coordsBadge">NO GPS FIX</span>
+          <h2>DA16600 Wi-Fi Pmod</h2>
+          <span class="badge badge-neutral" id="wifiBadge">WAITING FOR LIVE DATA</span>
         </div>
-        <div class="metrics-row two-col">
-          <div class="metric-box highlight-box">
-            <span class="metric-label">LATITUDE</span>
-            <span class="metric-value mono accent-text" id="gpsLat">---</span>
-          </div>
-          <div class="metric-box highlight-box">
-            <span class="metric-label">LONGITUDE</span>
-            <span class="metric-value mono accent-text" id="gpsLon">---</span>
-          </div>
-        </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">WIFI_001</td></tr>
+            <tr><th>Module</th><td class="mono">DA16600</td></tr>
+            <tr><th>Interface</th><td>As configured in firmware</td></tr>
+            <tr><th>Wi-Fi mode</th><td class="mono" id="wifiMode">SoftAP (intended)</td></tr>
+            <tr><th>SSID</th><td class="mono" id="wifiSsid">HELIOS (intended)</td></tr>
+            <tr><th>Password</th><td class="mono">Not displayed</td></tr>
+            <tr><th>Local IP</th><td class="mono" id="wifiIp">--</td></tr>
+            <tr><th>TCP port</th><td class="mono" id="wifiTcpPort">9000 (intended)</td></tr>
+            <tr><th>Connected clients</th><td class="mono" id="wifiClients">0</td></tr>
+            <tr><th>Server status</th><td class="mono" id="wifiStatus">UNKNOWN</td></tr>
+            <tr><th>Internet</th><td class="mono">NOT REQUIRED</td></tr>
+          </tbody>
+        </table>
       </section>
 
-      <!-- 5. MPU SENSOR MONITORING -->
-      <section class="panel" id="section-mpu">
+      <!-- 5. ARDUINO SOS BOX -->
+      <section class="panel" id="section-sosbox">
         <div class="panel-head">
           <span class="section-num">05</span>
-          <h2>MPU Sensor Monitoring</h2>
-          <span class="badge badge-neutral" id="mpuBadge">NO DATA RECEIVED</span>
+          <h2>Arduino SOS Box</h2>
+          <span class="badge badge-neutral" id="sosBoxBadge">WAITING FOR FIRST PACKET</span>
         </div>
-        <div class="metrics-row">
-          <div class="metric-box">
-            <span class="metric-label">ATTITUDE</span>
-            <span class="metric-value" id="mpuStatus">NO DATA RECEIVED</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">PITCH</span>
-            <span class="metric-value mono" id="mpuPitch">---</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">ROLL</span>
-            <span class="metric-value mono" id="mpuRoll">---</span>
-          </div>
-          <div class="metric-box">
-            <span class="metric-label">YAW</span>
-            <span class="metric-value mono" id="mpuYaw">---</span>
-          </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">SOS_001</td></tr>
+            <tr><th>Controller</th><td>Arduino</td></tr>
+            <tr><th>Wireless module</th><td class="mono">NRF</td></tr>
+            <tr><th>Emergency button</th><td class="mono" id="btnEmergency">RELEASED / UNKNOWN</td></tr>
+            <tr><th>Medical button</th><td class="mono" id="btnMedical">RELEASED / UNKNOWN</td></tr>
+            <tr><th>Food button</th><td class="mono" id="btnFood">RELEASED / UNKNOWN</td></tr>
+            <tr><th>Supplies button</th><td class="mono" id="btnSupplies">RELEASED / UNKNOWN</td></tr>
+            <tr><th>Total requests</th><td class="mono accent-text" id="sosBoxTotal">0</td></tr>
+            <tr><th>Last request</th><td class="mono" id="sosBoxLastReq">--</td></tr>
+            <tr><th>Last communication</th><td class="mono" id="sosBoxLastComm">--</td></tr>
+            <tr><th>SOS box status</th><td class="mono" id="sosBoxStatus">NOT DETECTED</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. MPU6050 -->
+      <section class="panel" id="section-mpu">
+        <div class="panel-head">
+          <span class="section-num">06</span>
+          <h2>MPU6050</h2>
+          <span class="badge badge-neutral" id="mpuBadge">NOT IN CURRENT HARDWARE LIST</span>
         </div>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Device ID</th><td class="mono">IMU_001</td></tr>
+            <tr><th>Module</th><td class="mono">MPU6050</td></tr>
+            <tr><th>Interface</th><td class="mono">I2C</td></tr>
+            <tr><th>Device detected</th><td class="mono" id="mpuDetected">NOT INSTALLED</td></tr>
+            <tr><th>Accelerometer X/Y/Z</th><td class="mono" id="mpuAccel">N/A</td></tr>
+            <tr><th>Gyroscope X/Y/Z</th><td class="mono" id="mpuGyro">N/A</td></tr>
+            <tr><th>Pitch / Roll / Yaw</th><td class="mono" id="mpuPRY">N/A</td></tr>
+          </tbody>
+        </table>
       </section>
     </div>
 
@@ -269,47 +312,24 @@
       </div>
     </section>
 
-    <!-- 9. DA16600 LOCAL WI-FI CONNECTION STATUS -->
-    <section class="panel" id="section-wifi">
+    <!-- 9. COMMUNICATION ARCHITECTURE -->
+    <section class="panel" id="section-architecture">
       <div class="panel-head">
         <span class="section-num">09</span>
-        <h2>DA16600 Local Wi-Fi Connection Status</h2>
-        <span class="badge badge-green" id="wifiBadge">LOCAL MODE · NO INTERNET</span>
+        <h2>Communication Architecture</h2>
+        <span class="badge badge-green">LOCAL MODE &middot; NO INTERNET</span>
       </div>
 
       <div class="pipeline-strip" aria-label="Communication Architecture">
-        <span class="pipe-node">NRF SOS BOX</span>
+        <span class="pipe-node">Arduino SOS BOX</span>
         <span class="pipe-arrow">&rarr;</span>
-        <span class="pipe-node">NRF RECEIVER</span>
+        <span class="pipe-node">NRF TX / RX</span>
         <span class="pipe-arrow">&rarr;</span>
         <span class="pipe-node">RENESAS RA6E2</span>
         <span class="pipe-arrow">&rarr;</span>
         <span class="pipe-node pipe-highlight">DA16600 Wi-Fi</span>
         <span class="pipe-arrow">&rarr;</span>
         <span class="pipe-node pipe-highlight">MOBILE DASHBOARD</span>
-      </div>
-
-      <div class="metrics-row wifi-grid">
-        <div class="metric-box">
-          <span class="metric-label">DA16600 STATUS</span>
-          <span class="metric-value accent-text" id="wifiStatus">LISTENING (LOCAL WI-FI)</span>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">MOBILE HOTSPOT SSID</span>
-          <span class="metric-value mono" id="wifiSsid">HELIOS</span>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">LOCAL SERVER IP</span>
-          <span class="metric-value mono" id="wifiIp">---</span>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">TCP STREAM PORT</span>
-          <span class="metric-value mono" id="wifiTcpPort">9000</span>
-        </div>
-        <div class="metric-box">
-          <span class="metric-label">TCP CLIENTS</span>
-          <span class="metric-value mono" id="wifiClients">0</span>
-        </div>
       </div>
     </section>
   </div>
