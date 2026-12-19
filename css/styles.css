@@ -1,31 +1,31 @@
 /* ==========================================================================
    RELIEFMULE UAV Emergency Monitoring Dashboard
-   Black Background + Green Accent Telemetry Theme (Mobile-Friendly)
+   White Background + Red Accent Emergency Rescue Theme (Mobile-Friendly)
    ========================================================================== */
 
 :root {
-  --bg-black: #050605;
-  --bg-panel: #0b0f0c;
-  --bg-box: #111712;
-  --bg-box-hi: #142017;
-  --border: #1d2b20;
-  --border-hi: #27472d;
+  --bg-black: #f8fafc;
+  --bg-panel: #ffffff;
+  --bg-box: #f8fafc;
+  --bg-box-hi: #fef2f2;
+  --border: #e2e8f0;
+  --border-hi: #fca5a5;
 
-  --text: #eef5ef;
-  --text-muted: #8ea392;
-  --text-dim: #5d7061;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
 
-  --green: #00ff66;
-  --green-mid: #22c55e;
-  --green-soft: rgba(0, 255, 102, 0.12);
-  --green-glow: rgba(0, 255, 102, 0.22);
+  --green: #dc2626;
+  --green-mid: #b91c1c;
+  --green-soft: rgba(220, 38, 38, 0.1);
+  --green-glow: rgba(220, 38, 38, 0.18);
 
-  --red: #ff4d4f;
-  --red-soft: rgba(255, 77, 79, 0.15);
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.15);
-  --cyan: #38bdf8;
-  --cyan-soft: rgba(56, 189, 248, 0.15);
+  --red: #dc2626;
+  --red-soft: rgba(220, 38, 38, 0.12);
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.12);
+  --cyan: #0284c7;
+  --cyan-soft: rgba(2, 132, 199, 0.12);
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -43,7 +43,7 @@
 
 body {
   margin: 0;
-  background: radial-gradient(circle at top center, #0c170f 0%, var(--bg-black) 55%);
+  background: radial-gradient(circle at top center, #fef2f2 0%, #f8fafc 55%);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
@@ -74,12 +74,12 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
 .featured-panel {
   border-color: var(--border-hi);
-  box-shadow: 0 0 0 1px rgba(0, 255, 102, 0.08), 0 12px 32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.12), 0 8px 24px rgba(220, 38, 38, 0.08);
 }
 
 .panel-head {
@@ -190,7 +190,7 @@ body {
 .switch-track {
   width: 30px;
   height: 16px;
-  background: #233025;
+  background: #cbd5e1;
   border-radius: 999px;
   position: relative;
   transition: background 0.2s;
@@ -405,9 +405,9 @@ body {
 
 /* Preview Banner */
 .preview-banner {
-  background: var(--amber-soft);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #fde68a;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   font-size: 12px;
@@ -422,7 +422,7 @@ body {
 }
 
 .msg-card {
-  background: linear-gradient(180deg, #101812 0%, #0a0e0b 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fef2f2 100%);
   border: 1px solid var(--border-hi);
   border-radius: var(--radius);
   padding: 14px;
@@ -433,8 +433,8 @@ body {
 }
 
 .msg-card.is-latest {
-  border-color: var(--green);
-  box-shadow: 0 0 18px rgba(0, 255, 102, 0.14);
+  border-color: var(--red);
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.16);
 }
 
 .msg-card-top {
@@ -506,8 +506,8 @@ body {
 }
 
 .msg-body-quote {
-  background: #060907;
-  border-left: 3px solid var(--green);
+  background: #fff5f5;
+  border-left: 3px solid var(--red);
   padding: 10px 12px;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 14px;
@@ -656,7 +656,7 @@ body {
   gap: 8px;
   flex-wrap: wrap;
   padding: 10px 12px;
-  background: #060907;
+  background: #fef2f2;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   margin-bottom: 12px;
@@ -687,7 +687,7 @@ body {
 .bridge-bar {
   margin-top: 12px;
   padding: 10px 12px;
-  background: #060907;
+  background: #fef2f2;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   display: flex;
@@ -731,9 +731,9 @@ body {
   right: 16px;
   z-index: 1000;
   max-width: 380px;
-  background: #0d1610;
-  border: 1px solid var(--green);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 18px var(--green-glow);
+  background: #ffffff;
+  border: 1px solid var(--red);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 0 18px var(--green-glow);
   border-radius: var(--radius);
   padding: 12px 14px;
   display: flex;
