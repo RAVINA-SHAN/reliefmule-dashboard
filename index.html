@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RELIEFMULE · UAV Emergency Monitoring Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Real-time Emergency Toast Notification -->
+  <div id="alertToast" class="alert-toast" role="alert" aria-live="assertive" hidden>
+    <div class="alert-toast-icon">!</div>
+    <div class="alert-toast-body">
+      <div class="alert-toast-title" id="alertToastTitle">NEW EMERGENCY REQUEST</div>
+      <div class="alert-toast-text" id="alertToastText">Packet received from RA6E2</div>
+    </div>
+    <button type="button" class="alert-toast-close" id="alertToastClose" aria-label="Dismiss notification">&times;</button>
+  </div>
+
+  <div class="dashboard-shell">
+    <!-- 1. RELIEFMULE HEADER AND SYSTEM STATUS -->
+    <header class="panel header-panel" id="section-header">
+      <div class="header-left">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">VLSI DESIGN CONTEST · RENESAS RA6E2 + DA16600</div>
+          <h1 class="brand-title">RELIEFMULE</h1>
+          <p class="brand-subtitle">UAV Emergency Monitoring Dashboard</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <label class="preview-switch" title="Preview sample messages without mixing with live hardware state">
+          <input type="checkbox" id="previewToggle" />
+          <span class="switch-track"></span>
+          <span class="switch-label">UI PREVIEW (SAMPLE)</span>
+        </label>
+
+        <button type="button" class="sound-btn" id="soundToggleBtn" title="Toggle emergency alert chime">
+          <span id="soundToggleLabel">ALERT SOUND: ON</span>
+        </button>
+
+        <div class="status-pill" id="systemStatusPill" data-state="waiting">
+          <span class="pulse-dot"></span>
+          <span id="systemStatusText">WAITING FOR HARDWARE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TELEMETRY GRID: SECTIONS 2 - 5 -->
+    <div class="telemetry-grid">
+      <!-- 2. NRF SIGNAL STATUS -->
+      <section class="panel" id="section-nrf">
+        <div class="panel-head">
+          <span class="section-num">02</span>
+          <h2>NRF Signal Status</h2>
+          <span class="badge badge-neutral" id="nrfBadge">WAITING</span>
+        </div>
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span class="metric-label">LINK STATE</span>
+            <span class="metric-value" id="nrfStatus">WAITING FOR SIGNAL</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">RSSI</span>
+            <span class="metric-value mono" id="nrfRssi">---</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">CHANNEL</span>
+            <span class="metric-value mono" id="nrfChannel">---</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">PACKETS RX</span>
+            <span class="metric-value mono accent-text" id="nrfPackets">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. GPS STATUS -->
+      <section class="panel" id="section-gps">
+        <div class="panel-head">
+          <span class="section-num">03</span>
+          <h2>GPS Status</h2>
+          <span class="badge badge-neutral" id="gpsBadge">NO FIX</span>
+        </div>
+        <div class="metrics-row two-col">
+          <div class="metric-box">
+            <span class="metric-label">FIX STATE</span>
+            <span class="metric-value" id="gpsFix">WAITING FOR GPS</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">SATELLITES</span>
+            <span class="metric-value mono" id="gpsSats">---</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LATITUDE AND LONGITUDE -->
+      <section class="panel" id="section-coords">
+        <div class="panel-head">
+          <span class="section-num">04</span>
+          <h2>Latitude and Longitude</h2>
+          <span class="badge badge-neutral" id="coordsBadge">STANDBY</span>
+        </div>
+        <div class="metrics-row two-col">
+          <div class="metric-box highlight-box">
+            <span class="metric-label">LATITUDE</span>
+            <span class="metric-value mono accent-text" id="gpsLat">---</span>
+          </div>
+          <div class="metric-box highlight-box">
+            <span class="metric-label">LONGITUDE</span>
+            <span class="metric-value mono accent-text" id="gpsLon">---</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MPU SENSOR MONITORING -->
+      <section class="panel" id="section-mpu">
+        <div class="panel-head">
+          <span class="section-num">05</span>
+          <h2>MPU Sensor Monitoring</h2>
+          <span class="badge badge-neutral" id="mpuBadge">WAITING</span>
+        </div>
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span class="metric-label">ATTITUDE</span>
+            <span class="metric-value" id="mpuStatus">WAITING FOR SENSOR</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">PITCH</span>
+            <span class="metric-value mono" id="mpuPitch">---</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">ROLL</span>
+            <span class="metric-value mono" id="mpuRoll">---</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">YAW</span>
+            <span class="metric-value mono" id="mpuYaw">---</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. EMERGENCY REQUEST MONITORING -->
+    <section class="panel" id="section-emergency">
+      <div class="panel-head">
+        <span class="section-num">06</span>
+        <h2>Emergency Request Monitoring</h2>
+        <span class="badge badge-neutral" id="emergencyModeBadge">LIVE HARDWARE</span>
+      </div>
+      <div class="emergency-summary-grid">
+        <div class="summary-tile">
+          <span class="summary-label">TOTAL REQUESTS</span>
+          <span class="summary-count mono accent-text" id="sumTotal">0</span>
+        </div>
+        <div class="summary-tile tile-emergency">
+          <span class="summary-label">EMERGENCY</span>
+          <span class="summary-count mono" id="sumEmergency">0</span>
+        </div>
+        <div class="summary-tile tile-medical">
+          <span class="summary-label">MEDICAL</span>
+          <span class="summary-count mono" id="sumMedical">0</span>
+        </div>
+        <div class="summary-tile tile-food">
+          <span class="summary-label">FOOD</span>
+          <span class="summary-count mono" id="sumFood">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">ACTIVE SOS BOXES</span>
+          <span class="summary-count mono" id="sumBoxes">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LIVE MESSAGE RECEIVED (NEW FEATURE) -->
+    <section class="panel featured-panel" id="section-live-messages">
+      <div class="panel-head">
+        <span class="section-num">07</span>
+        <h2>LIVE MESSAGE RECEIVED</h2>
+        <span class="badge badge-green" id="liveMsgSourceBadge">LIVE RA6E2 STREAM</span>
+      </div>
+
+      <div id="previewBanner" class="preview-banner" hidden>
+        <strong>UI PREVIEW MODE ACTIVE:</strong> Displaying sample SOS messages for demonstration. Live hardware packets remain isolated and will appear immediately when Preview Mode is turned off.
+      </div>
+
+      <div id="liveMessagesContainer" class="message-cards-grid">
+        <div class="empty-state" id="waitingMessagesState">
+          <div class="empty-radar" aria-hidden="true"></div>
+          <p class="empty-title">Waiting for messages...</p>
+          <p class="empty-sub">Listening for NRF SOS packets via Renesas RA6E2 &rarr; DA16600 Local Wi-Fi. No fake live data is generated.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. MESSAGE HISTORY -->
+    <section class="panel" id="section-history">
+      <div class="panel-head history-head">
+        <div class="head-left">
+          <span class="section-num">08</span>
+          <h2>Message History</h2>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter message history by category">
+          <button type="button" class="filter-btn is-active" data-filter="ALL">ALL</button>
+          <button type="button" class="filter-btn" data-filter="EMERGENCY">EMERGENCY</button>
+          <button type="button" class="filter-btn" data-filter="MEDICAL">MEDICAL</button>
+          <button type="button" class="filter-btn" data-filter="FOOD">FOOD</button>
+        </div>
+      </div>
+
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Message ID</th>
+              <th>Received Time</th>
+              <th>SOS Box</th>
+              <th>Category</th>
+              <th>Message</th>
+              <th>GPS Coordinates</th>
+              <th>Status</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="8" class="history-empty">No messages recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. DA16600 LOCAL WI-FI CONNECTION STATUS -->
+    <section class="panel" id="section-wifi">
+      <div class="panel-head">
+        <span class="section-num">09</span>
+        <h2>DA16600 Local Wi-Fi Connection Status</h2>
+        <span class="badge badge-green" id="wifiBadge">LOCAL MODE · NO INTERNET</span>
+      </div>
+
+      <div class="pipeline-strip" aria-label="Communication Architecture">
+        <span class="pipe-node">NRF SOS BOX</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node">NRF RECEIVER</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node">RENESAS RA6E2</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node pipe-highlight">DA16600 Wi-Fi</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node pipe-highlight">MOBILE DASHBOARD</span>
+      </div>
+
+      <div class="metrics-row wifi-grid">
+        <div class="metric-box">
+          <span class="metric-label">DA16600 STATUS</span>
+          <span class="metric-value accent-text" id="wifiStatus">LISTENING (LOCAL WI-FI)</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">MOBILE HOTSPOT SSID</span>
+          <span class="metric-value mono" id="wifiSsid">HELIOS</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">LOCAL SERVER IP</span>
+          <span class="metric-value mono" id="wifiIp">---</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">TCP STREAM PORT</span>
+          <span class="metric-value mono" id="wifiTcpPort">9000</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">TCP CLIENTS</span>
+          <span class="metric-value mono" id="wifiClients">0</span>
+        </div>
+      </div>
+
+      <div class="bridge-bar">
+        <label class="bridge-label" for="bridgeUrlInput">HARDWARE BRIDGE / PROXY URL</label>
+        <div class="bridge-controls">
+          <input type="url" id="bridgeUrlInput" class="bridge-input mono" placeholder="e.g. https://your-tunnel.trycloudflare.com or http://192.168.137.1:5000" />
+          <button type="button" id="bridgeSaveBtn" class="filter-btn is-active">CONNECT PROXY</button>
+          <button type="button" id="bridgeResetBtn" class="filter-btn">SAME ORIGIN</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
