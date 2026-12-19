@@ -169,9 +169,45 @@
           <span class="summary-label">FOOD</span>
           <span class="summary-count mono" id="sumFood">0</span>
         </div>
+        <div class="summary-tile tile-supplies">
+          <span class="summary-label">SUPPLIES</span>
+          <span class="summary-count mono" id="sumSupplies">0</span>
+        </div>
         <div class="summary-tile">
           <span class="summary-label">ACTIVE SOS BOXES</span>
           <span class="summary-count mono" id="sumBoxes">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">PENDING</span>
+          <span class="summary-count mono" id="sumPending">0</span>
+        </div>
+        <div class="summary-tile">
+          <span class="summary-label">DUPLICATES BLOCKED</span>
+          <span class="summary-count mono" id="sumDuplicates">0</span>
+        </div>
+      </div>
+
+      <div class="fleet-wrap">
+        <div class="fleet-title">CONNECTED SOS BOXES (TIMEOUT MONITORED)</div>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>SOS Box ID</th>
+                <th>Last Message</th>
+                <th>Last Comm Time</th>
+                <th>Valid Requests</th>
+                <th>Last Category</th>
+                <th>GPS Coordinates</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="sosBoxesTableBody">
+              <tr>
+                <td colspan="7" class="history-empty">NO DATA RECEIVED</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -201,10 +237,12 @@
           <h2>Message History</h2>
         </div>
         <div class="filter-bar" role="group" aria-label="Filter message history by category">
+          <input type="search" id="historySearchInput" class="history-search mono" placeholder="Search SOS Box / Msg ID..." aria-label="Search by SOS Box ID or Message ID" />
           <button type="button" class="filter-btn is-active" data-filter="ALL">ALL</button>
           <button type="button" class="filter-btn" data-filter="EMERGENCY">EMERGENCY</button>
           <button type="button" class="filter-btn" data-filter="MEDICAL">MEDICAL</button>
           <button type="button" class="filter-btn" data-filter="FOOD">FOOD</button>
+          <button type="button" class="filter-btn" data-filter="SUPPLIES">SUPPLIES</button>
         </div>
       </div>
 

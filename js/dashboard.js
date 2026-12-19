@@ -12,6 +12,7 @@
   const state = {
     soundEnabled: true,
     historyFilter: "ALL",
+    searchQuery: "",
     liveState: null,
     liveMessages: [],
     seenMsgIds: new Set(),
@@ -50,11 +51,16 @@
     sumEmergency: document.getElementById("sumEmergency"),
     sumMedical: document.getElementById("sumMedical"),
     sumFood: document.getElementById("sumFood"),
+    sumSupplies: document.getElementById("sumSupplies"),
     sumBoxes: document.getElementById("sumBoxes"),
+    sumPending: document.getElementById("sumPending"),
+    sumDuplicates: document.getElementById("sumDuplicates"),
+    sosBoxesTableBody: document.getElementById("sosBoxesTableBody"),
 
     liveMsgSourceBadge: document.getElementById("liveMsgSourceBadge"),
     liveMessagesContainer: document.getElementById("liveMessagesContainer"),
     historyTableBody: document.getElementById("historyTableBody"),
+    historySearchInput: document.getElementById("historySearchInput"),
     filterBtns: document.querySelectorAll(".filter-btn[data-filter]"),
 
     wifiBadge: document.getElementById("wifiBadge"),
@@ -160,21 +166,60 @@
     els.wifiClients.textContent = String(wifi.tcp_clients ?? 0);
   }
 
-  function renderEmergencySummary(messages) {
-    const counts = { total: messages.length, EMERGENCY: 0, MEDICAL: 0, FOOD: 0 };
-    const boxes = new Set();
-    for (const m of messages) {
-      if (counts[m.category] != null) counts[m.category] += 1;
-      if (m.sos_box_id) boxes.add(m.sos_box_id);
+  function renderAnalyticsAndBoxes(hw, messages) {
+    const analytics = hw && hw.analytics;
+    if (analytics) {
+      els.sumTotal.textContent = String(analytics.total_requests ?? 0);
+      els.sumEmergency.textContent = String(analytics.by_category?.EMERGENCY ?? 0);
+      els.sumMedical.textContent = String(analytics.by_category?.MEDICAL ?? 0);
+      els.sumFood.textContent = String(analytics.by_category?.FOOD ?? 0);
+      els.sumSupplies.textContent = String(analytics.by_category?.SUPPLIES ?? 0);
+      els.sumBoxes.textContent = String(analytics.active_sos_boxes ?? 0);
+      els.sumPending.textContent = String(analytics.by_status?.PENDING ?? 0);
+      els.sumDuplicates.textContent = String(analytics.duplicate_packets ?? 0);
+    } else {
+      els.sumTotal.textContent = String(messages.length);
+      els.sumEmergency.textContent = "0";
+      els.sumMedical.textContent = "0";
+      els.sumFood.textContent = "0";
+      els.sumSupplies.textContent = "0";
+      els.sumBoxes.textContent = "0";
+      els.sumPending.textContent = "0";
+      els.sumDuplicates.textContent = "0";
     }
-    els.sumTotal.textContent = String(counts.total);
-    els.sumEmergency.textContent = String(counts.EMERGENCY);
-    els.sumMedical.textContent = String(counts.MEDICAL);
-    els.sumFood.textContent = String(counts.FOOD);
-    els.sumBoxes.textContent = String(boxes.size);
 
     els.emergencyModeBadge.textContent = "LIVE HARDWARE";
     els.emergencyModeBadge.className = "badge badge-green";
+
+    const boxes = (hw && Array.isArray(hw.sos_boxes)) ? hw.sos_boxes : [];
+    if (!boxes.length) {
+      els.sosBoxesTableBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="history-empty">NO DATA RECEIVED</td>
+        </tr>
+      `;
+      return;
+    }
+
+    els.sosBoxesTableBody.innerHTML = boxes
+      .map((box) => {
+        const gpsStr = box.latitude != null && box.longitude != null
+          ? `${escapeHtml(box.latitude_formatted)}, ${escapeHtml(box.longitude_formatted)}`
+          : "GPS UNAVAILABLE";
+        const statusCls = box.status === "ACTIVE" ? "badge-green" : "badge-neutral";
+        return `
+          <tr>
+            <td class="mono accent-text">${escapeHtml(box.sos_box_id)}</td>
+            <td>${escapeHtml(box.last_message)}</td>
+            <td class="mono">${escapeHtml(box.last_communication_time)}</td>
+            <td class="mono">${escapeHtml(box.valid_requests)}</td>
+            <td><span class="cat-badge cat-${escapeHtml(box.last_category)}">${escapeHtml(box.last_category)}</span></td>
+            <td class="mono">${gpsStr}</td>
+            <td><span class="badge ${statusCls}">${escapeHtml(box.status)}</span></td>
+          </tr>
+        `;
+      })
+      .join("");
   }
 
   function renderLiveMessages(messages) {
@@ -195,15 +240,17 @@
     els.liveMessagesContainer.innerHTML = messages
       .map((msg, idx) => {
         const isLatest = idx === 0;
-        const catClass = `cat-${escapeHtml(msg.category)}`;
+        const cat = escapeHtml(msg.category);
+        const latStr = msg.latitude != null ? escapeHtml(msg.latitude_formatted) : "GPS UNAVAILABLE";
+        const lonStr = msg.longitude != null ? escapeHtml(msg.longitude_formatted) : "GPS UNAVAILABLE";
         return `
-          <article class="msg-card ${isLatest ? "is-latest" : ""}">
+          <article class="msg-card card-${cat} ${isLatest ? "is-latest" : ""}">
             <div class="msg-card-top">
               <div class="msg-id-group">
                 <span class="msg-id">${escapeHtml(msg.message_id)}</span>
-                <span class="msg-source-tag is-live">LIVE HARDWARE</span>
+                <span class="msg-source-tag is-live">${escapeHtml(msg.source || "NRF")}</span>
               </div>
-              <span class="cat-badge ${catClass}">${escapeHtml(msg.category)}</span>
+              <span class="cat-badge cat-${cat}">${cat}</span>
             </div>
 
             <div class="msg-body-quote">&ldquo;${escapeHtml(msg.message)}&rdquo;</div>
@@ -215,19 +262,19 @@
               </div>
               <div class="msg-meta-item">
                 <span class="msg-meta-label">Received Date &amp; Time</span>
-                <span class="msg-meta-val">${escapeHtml(msg.received_at)}</span>
+                <span class="msg-meta-val">${escapeHtml(msg.received_time || msg.received_at)}</span>
               </div>
               <div class="msg-meta-item">
                 <span class="msg-meta-label">GPS Latitude</span>
-                <span class="msg-meta-val">${escapeHtml(msg.latitude_formatted)}</span>
+                <span class="msg-meta-val">${latStr}</span>
               </div>
               <div class="msg-meta-item">
                 <span class="msg-meta-label">GPS Longitude</span>
-                <span class="msg-meta-val">${escapeHtml(msg.longitude_formatted)}</span>
+                <span class="msg-meta-val">${lonStr}</span>
               </div>
               <div class="msg-meta-item" style="grid-column: 1 / -1;">
-                <span class="msg-meta-label">Communication Status</span>
-                <span class="msg-meta-val accent-text">${escapeHtml(msg.comm_status)}</span>
+                <span class="msg-meta-label">Packet Status</span>
+                <span class="msg-meta-val accent-text">${escapeHtml(msg.status || msg.comm_status || "RECEIVED")}</span>
               </div>
             </div>
           </article>
@@ -237,9 +284,16 @@
   }
 
   function renderHistory(messages) {
-    const filtered = state.historyFilter === "ALL"
-      ? messages
-      : messages.filter((m) => m.category === state.historyFilter);
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = messages.filter((m) => {
+      const catOk = state.historyFilter === "ALL" || m.category === state.historyFilter;
+      if (!catOk) return false;
+      if (!q) return true;
+      return (
+        String(m.sos_box_id || "").toLowerCase().includes(q) ||
+        String(m.message_id || "").toLowerCase().includes(q)
+      );
+    });
 
     if (!filtered.length) {
       els.historyTableBody.innerHTML = `
@@ -251,24 +305,29 @@
     }
 
     els.historyTableBody.innerHTML = filtered
-      .map((msg) => `
-        <tr>
-          <td class="mono accent-text">${escapeHtml(msg.message_id)}</td>
-          <td class="mono">${escapeHtml(msg.received_at)}</td>
-          <td class="mono">${escapeHtml(msg.sos_box_id)}</td>
-          <td><span class="cat-badge cat-${escapeHtml(msg.category)}">${escapeHtml(msg.category)}</span></td>
-          <td>${escapeHtml(msg.message)}</td>
-          <td class="mono">${escapeHtml(msg.latitude_formatted)}, ${escapeHtml(msg.longitude_formatted)}</td>
-          <td class="mono accent-text">${escapeHtml(msg.comm_status)}</td>
-          <td class="mono">LIVE</td>
-        </tr>
-      `)
+      .map((msg) => {
+        const gpsStr = msg.latitude != null && msg.longitude != null
+          ? `${escapeHtml(msg.latitude_formatted)}, ${escapeHtml(msg.longitude_formatted)}`
+          : "GPS UNAVAILABLE";
+        return `
+          <tr>
+            <td class="mono accent-text">${escapeHtml(msg.message_id)}</td>
+            <td class="mono">${escapeHtml(msg.received_time || msg.received_at)}</td>
+            <td class="mono">${escapeHtml(msg.sos_box_id)}</td>
+            <td><span class="cat-badge cat-${escapeHtml(msg.category)}">${escapeHtml(msg.category)}</span></td>
+            <td>${escapeHtml(msg.message)}</td>
+            <td class="mono">${gpsStr}</td>
+            <td class="mono accent-text">${escapeHtml(msg.status || msg.comm_status || "RECEIVED")}</td>
+            <td class="mono">${escapeHtml(msg.source || "NRF")}</td>
+          </tr>
+        `;
+      })
       .join("");
   }
 
   function renderAll() {
     renderTelemetry(state.liveState);
-    renderEmergencySummary(state.liveMessages);
+    renderAnalyticsAndBoxes(state.liveState, state.liveMessages);
     renderLiveMessages(state.liveMessages);
     renderHistory(state.liveMessages);
   }
@@ -313,7 +372,7 @@
         if (payload && payload.state) {
           state.liveState = payload.state;
         }
-        if (payload && payload.message) {
+        if (payload && payload.message && !state.seenMsgIds.has(payload.message.message_id)) {
           state.seenMsgIds.add(payload.message.message_id);
           state.liveMessages.unshift(payload.message);
           showToast(payload.message);
@@ -346,6 +405,13 @@
       renderAll();
     });
   });
+
+  if (els.historySearchInput) {
+    els.historySearchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value || "";
+      renderHistory(state.liveMessages);
+    });
+  }
 
   // Initial load + 2s polling when connected to local RA6E2 backend
   renderAll();

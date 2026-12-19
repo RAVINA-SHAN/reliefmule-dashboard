@@ -357,7 +357,7 @@ body {
 /* Emergency Request Monitoring */
 .emergency-summary-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -393,6 +393,28 @@ body {
 
 .summary-tile.tile-food .summary-count {
   color: var(--amber);
+}
+
+.summary-tile.tile-supplies {
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.summary-tile.tile-supplies .summary-count {
+  color: #16a34a;
+}
+
+.fleet-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.fleet-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
 }
 
 .summary-label {
@@ -507,6 +529,32 @@ body {
   background: var(--amber-soft);
   color: var(--amber);
   border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.cat-SUPPLIES {
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+  border: 1px solid rgba(22, 163, 74, 0.45);
+}
+
+.msg-card.card-EMERGENCY { border-left: 4px solid var(--red); }
+.msg-card.card-MEDICAL { border-left: 4px solid var(--cyan); }
+.msg-card.card-FOOD { border-left: 4px solid var(--amber); }
+.msg-card.card-SUPPLIES { border-left: 4px solid #16a34a; }
+
+.history-search {
+  background: var(--bg-box);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: var(--text);
+  min-width: 190px;
+}
+
+.history-search:focus {
+  outline: none;
+  border-color: var(--red);
 }
 
 .msg-body-quote {
