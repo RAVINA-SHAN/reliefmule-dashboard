@@ -222,6 +222,64 @@ body {
   color: var(--green);
 }
 
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  background: var(--bg-box);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.mode-switch input {
+  display: none;
+}
+
+.mode-switch input:checked + .switch-track {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+}
+
+.mode-switch input:checked + .switch-track::after {
+  transform: translateX(14px);
+  background: var(--amber);
+}
+
+.mode-switch input:checked ~ .switch-label {
+  color: var(--amber);
+}
+
+.event-log-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.event-log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.event-log-line.is-demo {
+  color: #fcd34d;
+}
+
+.event-log-line.is-live {
+  color: #86efac;
+}
+
 .sound-btn {
   background: var(--bg-box);
   border: 1px solid var(--border);

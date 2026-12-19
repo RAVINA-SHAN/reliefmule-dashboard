@@ -35,6 +35,12 @@
       </div>
 
       <div class="header-controls">
+        <label class="mode-switch" title="Switch between Demonstration Mode (illustrative data) and Live Hardware Mode">
+          <input type="checkbox" id="demoModeToggle" />
+          <span class="switch-track"></span>
+          <span class="switch-label" id="modeToggleLabel">DEMONSTRATION MODE</span>
+        </label>
+
         <button type="button" class="sound-btn" id="soundToggleBtn" title="Toggle emergency alert chime">
           <span id="soundToggleLabel">ALERT SOUND: ON</span>
         </button>
@@ -312,25 +318,31 @@
       </div>
     </section>
 
-    <!-- 9. COMMUNICATION ARCHITECTURE -->
+    <!-- 9. COMMUNICATION ARCHITECTURE & EVENT LOG -->
     <section class="panel" id="section-architecture">
       <div class="panel-head">
         <span class="section-num">09</span>
-        <h2>Communication Architecture</h2>
-        <span class="badge badge-green">LOCAL MODE &middot; NO INTERNET</span>
+        <h2>Communication Flow &amp; Event Log</h2>
+        <span class="badge badge-amber" id="archModeBadge">DEMO DATA</span>
       </div>
 
       <div class="pipeline-strip" aria-label="Communication Architecture">
-        <span class="pipe-node">Arduino SOS BOX</span>
+        <span class="pipe-node">Arduino SOS Box</span>
         <span class="pipe-arrow">&rarr;</span>
-        <span class="pipe-node">NRF TX / RX</span>
+        <span class="pipe-node">NRF wireless transmission</span>
         <span class="pipe-arrow">&rarr;</span>
-        <span class="pipe-node">RENESAS RA6E2</span>
+        <span class="pipe-node">Renesas RA6E2 reception</span>
         <span class="pipe-arrow">&rarr;</span>
-        <span class="pipe-node pipe-highlight">DA16600 Wi-Fi</span>
+        <span class="pipe-node">Packet validation</span>
         <span class="pipe-arrow">&rarr;</span>
-        <span class="pipe-node pipe-highlight">MOBILE DASHBOARD</span>
+        <span class="pipe-node">GPS data processing</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node pipe-highlight">DA16600 local Wi-Fi transmission</span>
+        <span class="pipe-arrow">&rarr;</span>
+        <span class="pipe-node pipe-highlight">Mobile dashboard display</span>
       </div>
+
+      <div class="event-log-box mono" id="eventLogBox" aria-live="polite"></div>
     </section>
   </div>
 
